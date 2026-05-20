@@ -1,8 +1,8 @@
 package clinical_alerts.gateway.service;
 
 import clinical_alerts.gateway.client.TelemetryIngestionClient;
-import clinical_alerts.gateway.dto.TelemetryDTO;
-import clinical_alerts.gateway.dto.TelemetryRaw;
+import clinical_alerts.gateway.dto.telemetry.TelemetryDTO;
+import clinical_alerts.gateway.dto.telemetry.TelemetryRaw;
 import clinical_alerts.gateway.mapper.TelemetryMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +54,7 @@ public class TelemetryGatewayService {
     @Async
     public CompletableFuture<Void> sendBatch(List<TelemetryRaw> rawList) {
         if (rawList == null || rawList.isEmpty()) {
+
             return CompletableFuture.completedFuture(null);
         }
 

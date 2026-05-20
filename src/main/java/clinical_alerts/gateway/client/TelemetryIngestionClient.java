@@ -1,6 +1,6 @@
 package clinical_alerts.gateway.client;
 
-import clinical_alerts.gateway.dto.TelemetryDTO;
+import clinical_alerts.gateway.dto.telemetry.TelemetryDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

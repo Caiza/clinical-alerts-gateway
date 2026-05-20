@@ -1,7 +1,6 @@
-package clinical_alerts.gateway.dto;
+package clinical_alerts.gateway.dto.telemetry;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import clinical_alerts.gateway.model.SignalType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

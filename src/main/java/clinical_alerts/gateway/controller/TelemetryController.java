@@ -1,6 +1,6 @@
 package clinical_alerts.gateway.controller;
 
-import clinical_alerts.gateway.dto.TelemetryRaw;
+import clinical_alerts.gateway.dto.telemetry.TelemetryRaw;
 import clinical_alerts.gateway.service.TelemetryGatewayService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

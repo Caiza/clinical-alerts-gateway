@@ -1,5 +1,6 @@
-package clinical_alerts.gateway.dto;
+package clinical_alerts.gateway.dto.telemetry;
 
+import clinical_alerts.gateway.model.SignalType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

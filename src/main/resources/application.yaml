@@ -1,6 +1,18 @@
 spring:
   application:
     name: clinical-alerts-gateway
+  datasource:
+    url: jdbc:postgresql://localhost:5432/clinical
+    username: clinical
+    password: clinical
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update   # use 'validate' em produção
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
 # URL do serviço de ingestão (dentro do Docker)
 telemetry:
@@ -20,3 +32,15 @@ management:
   endpoint:
     health:
       show-details: always
+      
+resilience4j:
+  ratelimiter:
+    instances:
+      telemetryApi:
+        limitForPeriod: 100     # 100 requests
+        limitRefreshPeriod: 1m  # per min
+        timeoutDuration: 500ms
+jwt:
+  secret-key: "minhaChaveSuperSecretaParaJWT2026MinhaChaveSuperSecretaParaJWT2026"  # mínimo 32 caracteres
+  expiration-time: 86400000   # 24 horas em milissegundos
+    

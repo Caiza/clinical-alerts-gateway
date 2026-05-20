@@ -1,4 +1,4 @@
-package clinical_alerts.gateway.dto;
+package clinical_alerts.gateway.model;
 
 public enum SignalType {
     HEART_RATE,

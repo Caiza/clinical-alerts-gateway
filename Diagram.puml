@@ -1,0 +1,74 @@
+@startuml
+title clinical-alerts-gateway: API Gateway -> Ingestion (auth, filtros, fallback)
+
+actor Device
+actor Operator
+
+participant "API Gateway\n(`controller/TelemetryController.java`\n`controller/AuthController.java`)" as Gateway
+participant "LoggingFilter / RateLimitFilter\n(`filter/LoggingFilter.java`\n`filter/RateLimitFilter.java`)" as Filters
+participant "JwtAuthenticationFilter\n(`security/JwtAuthenticationFilter.java`)" as JwtFilter
+participant "JwtService\n(`security/JwtService.java`)\n+ `config/JwtConfig.java`" as JwtService
+participant "TelemetryMapper" as Mapper
+participant "TelemetryGatewayService\n(`service/TelemetryGatewayService.java`)" as Service
+participant "TelemetryIngestionClient\n(WebClient)\n(`client/TelemetryIngestionClient.java`\n`config/WebClientConfig.java`)" as IngestionClient
+participant "Ingestion API\n(/api/telemetry)" as Ingestion
+database "Broker\n(optional: Kafka/Rabbit)" as Broker
+queue "DLQ" as DLQ
+database "Storage\n(DB / S3)" as Storage
+participant "UserService / Registry\n(`service/UserService.java`\n`entity/UserEntity.java`)" as UserService
+
+== Device registration & login ==
+Device -> Gateway : POST /devices/register\n(`AuthController.register`)\n(device metadata)
+Gateway -> UserService : registerDevice(...)
+UserService -> UserService : persist device
+UserService --> Gateway : 201 Created
+Gateway --> Device : 201 Created
+
+Device -> Gateway : POST /devices/login\n(`AuthController.login`)\n(credentials)
+Gateway -> JwtService : issueToken / validateCreds
+JwtService --> Gateway : access_token (JWT)
+Gateway --> Device : 200 OK\n{ "access_token": "ey..." }
+
+== Telemetry submission (filters + auth) ==
+Device -> Gateway : POST /telemetry\n(Authorization: Bearer device_token)
+Gateway -> Filters : pass through\n(`filter/*`)
+Filters -> JwtFilter : check Authorization header
+JwtFilter -> JwtService : validate / introspect token
+JwtService --> JwtFilter : token valid (claims)
+JwtFilter --> Gateway : allow
+
+Gateway -> Mapper : map TelemetryRaw -> TelemetryDTO\n(`dto/telemetry/*`)
+Mapper --> Gateway : TelemetryDTO (eventId = UUID)
+
+== Gateway -> Ingestion (S2S token via JwtService) ==
+Gateway -> Service : enviar TelemetryDTO\n(`service/TelemetryGatewayService`)
+Service -> JwtService : getServiceToken(client_credentials)
+JwtService --> Service : service_access_token (JWT)
+
+Service -> IngestionClient : sendTelemetry(TelemetryDTO, auth=service_token)
+IngestionClient -> Ingestion : HTTP POST /api/telemetry\n(Authorization: Bearer service_token)
+Ingestion --> IngestionClient : 2xx / ACK
+IngestionClient --> Service : CompletableFuture success
+Service --> Gateway : ack / 202
+Gateway --> Device : 202 Accepted
+
+alt falha HTTP / timeout
+  IngestionClient --> Service : error / timeout
+  Service -> Broker : publish(TelemetryDTO)\n(fallback queue)
+  Broker -> DLQ : deliver on repeated failure
+  DLQ -> Operator : alerta / análise manual
+end
+
+note right of Gateway
+  Observability: logs com eventId,\ntracing (OpenTelemetry), métricas\nImplementações: `config/SecurityConfig.java`, `config/PasswordEncoderConfig.java`, `config/RateLimitConfig.java`
+end note
+
+note left of IngestionClient
+  WebClient criado em `config/WebClientConfig.java`\ntimeout e tratamento em `client/TelemetryIngestionClient.java`
+end note
+
+note left of Broker
+  Fallback: retry, backoff, DLQ\nStorage: `Storage` para persistência/arquivos\nConsumer de Ingestion processa e gera alertas
+end note
+
+@enduml
