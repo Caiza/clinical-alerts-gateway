@@ -1,12 +1,11 @@
-package clinical_alerts.gateway.service;
+package clinical_alerts.gateway.security.service;
 
 import clinical_alerts.gateway.Repository.UserRepository;
-import clinical_alerts.gateway.config.PasswordEncoderConfig;
 import clinical_alerts.gateway.dto.auth.LoginRequest;
 import clinical_alerts.gateway.dto.auth.RegisterRequest;
 import clinical_alerts.gateway.entity.UserEntity;
 import clinical_alerts.gateway.model.Role;
-import clinical_alerts.gateway.security.JwtService;
+import clinical_alerts.gateway.security.jwt.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Slf4j
 

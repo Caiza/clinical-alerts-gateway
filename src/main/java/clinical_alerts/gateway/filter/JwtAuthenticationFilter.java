@@ -1,6 +1,7 @@
-package clinical_alerts.gateway.security;
+package clinical_alerts.gateway.filter;
 
 import clinical_alerts.gateway.model.Role;
+import clinical_alerts.gateway.security.jwt.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

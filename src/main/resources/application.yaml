@@ -43,4 +43,9 @@ resilience4j:
 jwt:
   secret-key: "minhaChaveSuperSecretaParaJWT2026MinhaChaveSuperSecretaParaJWT2026"  # mínimo 32 caracteres
   expiration-time: 86400000   # 24 horas em milissegundos
+  
+internal:
+  jwt:
+    secret: "sua-chave-secreta-muito-forte-aqui-2026"   # Mesma chave da Ingestion!
+
     

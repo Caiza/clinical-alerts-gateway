@@ -1,4 +1,4 @@
-package clinical_alerts.gateway.security;
+package clinical_alerts.gateway.security.jwt;
 
 import clinical_alerts.gateway.config.JwtConfig;
 import clinical_alerts.gateway.model.Role;

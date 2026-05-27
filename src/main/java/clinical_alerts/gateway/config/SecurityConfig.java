@@ -1,6 +1,6 @@
 package clinical_alerts.gateway.config;
 
-import clinical_alerts.gateway.security.JwtAuthenticationFilter;
+import clinical_alerts.gateway.filter.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

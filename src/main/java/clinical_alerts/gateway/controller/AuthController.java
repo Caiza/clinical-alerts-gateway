@@ -2,8 +2,8 @@ package clinical_alerts.gateway.controller;
 
 import clinical_alerts.gateway.dto.auth.LoginRequest;
 import clinical_alerts.gateway.dto.auth.RegisterRequest;
-import clinical_alerts.gateway.security.JwtService;
-import clinical_alerts.gateway.service.UserService;
+import clinical_alerts.gateway.security.jwt.JwtService;
+import clinical_alerts.gateway.security.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
